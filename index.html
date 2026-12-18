@@ -1,24 +1,169 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TV 연결 진단</title>
-<style>body{font-family:Arial,sans-serif;margin:0 auto;max-width:900px;background:#111d30;color:#edf5ff;padding:28px;font-size:20px}h1{font-size:32px}p{line-height:1.5}table{width:100%;border-collapse:collapse;background:#1c304c}td{padding:14px 12px;border-bottom:1px solid #435776;word-break:break-all}td:last-child{font-weight:bold}.yes{color:#78e6b4}.no{color:#ffad93}.wait{color:#ffdc8a}small{font-size:15px;word-break:break-all}button{font-size:20px;padding:12px 20px;border:0;border-radius:8px;background:#72c8f5;color:#102033;font-weight:bold}</style></head><body><h1>TV 연결 기능 진단</h1><p>아래 결과를 사진으로 찍어 보내주세요.</p><table id="result"></table><p>브라우저 정보: <small id="ua"></small></p><button onclick="location.reload()">다시 검사</button>
-<script>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>재원 화면연결 v2</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}html{background:#101827;color:#f6f9ff;font-family:Arial,"Malgun Gothic",sans-serif}body{margin:0;padding:22px 18px}main{max-width:850px;margin:0 auto}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}h1{font-size:26px;margin:0}h2{font-size:24px;margin:0 0 14px}h3{font-size:17px;margin:13px 0 8px}p{line-height:1.65;color:#c1cfe0;margin:8px 0}.panel{background:#192940;border:1px solid #42536e;border-radius:17px;padding:24px;margin:14px 0}button{font:inherit;cursor:pointer;background:#6adbff;color:#102036;border:0;border-radius:10px;font-weight:700;padding:15px 18px;min-height:50px;margin:5px 5px 5px 0}button:focus,input:focus{outline:3px solid #f5cc69;outline-offset:3px}button:disabled{opacity:.4;cursor:not-allowed}.secondary{background:#354c68;color:#fff}.danger{background:#a84454;color:#fff}.choice{width:100%;text-align:left;padding:21px;display:block;margin:13px 0;background:#29425f;color:#fff}.choice strong{display:block;font-size:24px;margin:0 0 5px}.choice span{font-size:15px;color:#b9c9de}.center{text-align:center}.code{font-size:64px;font-weight:800;letter-spacing:6px;color:#7de0ff;margin:25px 0;word-break:break-all}.note{font-size:14px;color:#b0c1d6}#status{background:#0c1728;border-left:4px solid #6adbff;border-radius:8px;padding:14px;margin:15px 0;white-space:pre-wrap;line-height:1.5;word-break:break-word}#status.warn{border-color:#e9a95b}#status.good{border-color:#73dfb3}input[type=text]{width:100%;max-width:360px;background:#0e192a;color:#fff;border:1px solid #6381a3;border-radius:10px;padding:14px;text-align:center;font:inherit;font-size:26px;letter-spacing:5px}label{display:block;font-weight:bold;margin:17px 0 8px}.mode{display:block;background:#122139;border:1px solid #49607a;border-radius:10px;padding:14px;margin:9px 0;font-size:16px}.mode input{vertical-align:middle;margin-right:7px}.mode small{display:block;font-weight:normal;color:#b6c9de;margin:5px 0 0 25px;line-height:1.5}.display{position:relative;background:#000;border-radius:9px;min-height:180px;text-align:center}.display video,.display img{width:100%;max-height:72vh;object-fit:contain;background:#000}.display:fullscreen,.display:-webkit-full-screen{width:100%;height:100%;margin:0;border-radius:0}.display:fullscreen video,.display:fullscreen img,.display:-webkit-full-screen video,.display:-webkit-full-screen img{width:100%;height:100%;max-height:none}.preview{width:140px;max-height:110px;background:#000;object-fit:contain;border-radius:6px}#log{font:12px monospace;padding:10px;background:#091320;white-space:pre-wrap;word-break:break-word;color:#b6c8dd;max-height:180px;overflow:auto}#address{font-size:14px;color:#86dfff;word-break:break-all}@media(max-width:500px){body{padding:14px}.panel{padding:18px}.code{font-size:41px;letter-spacing:3px}h1{font-size:22px}}
+</style></head><body><main>
+<header><h1>재원 화면연결 v2</h1><button id="back" class="secondary" hidden>처음으로</button></header>
+<section id="home" class="panel"><h2>어떤 기기에서 열었나요?</h2><p id="address"></p><button class="choice" id="goSend"><strong>아이폰에서 보내기</strong><span>Safari 화면 공유</span></button><button class="choice" id="goTV"><strong>TV에서 받기</strong><span>2017년형 등 구형 TV 대응</span></button><p class="note">두 기기를 같은 Wi-Fi에 연결하고, 이 페이지를 HTTPS 주소로 여세요.</p></section>
+<section id="sender" class="panel" hidden><h2>아이폰 화면 보내기</h2><label for="codeInput">TV 연결 코드 8자리</label><input id="codeInput" type="text" maxlength="8" inputmode="numeric" autocomplete="off" placeholder="00000000">
+<h3>전송 방식</h3><label class="mode"><input type="radio" name="kind" value="video" id="videoMode" checked>실시간 영상 (권장)<small>영상과 지원되는 경우 소리를 전송합니다.</small></label><label class="mode"><input type="radio" name="kind" value="image" id="imageMode">구형 TV 이미지 방식<small>영상 재생 호환 문제가 있을 때 사용합니다. 화면만 저속으로 전송하며 소리는 없습니다.</small></label>
+<button id="start" disabled>화면 공유 시작</button><button id="stop" class="danger" hidden>공유 중지</button><div><video id="preview" class="preview" autoplay muted playsinline hidden></video></div><p class="note">권한 요청에서 공유할 화면을 선택하세요. 알림이나 개인 정보가 표시되지 않도록 주의하세요.</p></section>
+<section id="receiver" class="panel" hidden><div id="waiting" class="center"><h2>TV 연결 코드</h2><p>아이폰에서 이 주소에 접속하고 코드를 입력하세요.</p><div class="code" id="tvcode">준비 중</div><button id="renew" class="secondary">코드 다시 만들기</button></div><div id="request" class="center" hidden><h2>연결 요청</h2><p id="requestText"></p><button id="accept">연결 허용</button><button id="reject" class="secondary">거절</button></div><div id="watch" hidden><div class="display" id="display"><video id="remoteVideo" autoplay muted playsinline hidden></video><img id="remoteImage" alt="공유된 화면" hidden></div><button id="full">전체 화면</button><button id="sound" class="secondary">소리 켜기</button><button id="end" class="danger">연결 종료</button></div></section>
+<div id="status" aria-live="polite">연결할 기기를 선택하세요.</div><div class="panel"><button class="secondary" id="showLog">진단 기록 보기</button><div id="logWrap" hidden><pre id="log"></pre></div><p class="note">무료 PeerJS Cloud는 연결 정보 중개만 수행합니다. 화면은 WebRTC로 직접 전송되며 영상 중계 서버(TURN)는 사용하지 않습니다. 2017년 TV의 구형 WebRTC와 최신 iOS 사이의 실제 연결 성공을 보장할 수는 없습니다.</p></div>
+</main><script>
 (function(){
-var t=document.getElementById('result'),v=document.createElement('video');
-function row(n,b){var tr=document.createElement('tr'),a=document.createElement('td'),c=document.createElement('td');a.textContent=n;c.textContent=b===null?'확인 중':b?'지원':'미지원';c.className=b===null?'wait':b?'yes':'no';tr.appendChild(a);tr.appendChild(c);t.appendChild(tr);return c;}
-function set(c,b,label){c.textContent=label||(b?'지원':'미지원');c.className=b?'yes':'no';}
-document.getElementById('ua').textContent=navigator.userAgent;
-row('HTTPS 보안 접속',location.protocol==='https:');
-row('WebRTC (기본)',!!window.RTCPeerConnection);
-row('WebRTC (구형 방식)',!!(window.webkitRTCPeerConnection||window.mozRTCPeerConnection));
-row('동영상 스트림 연결 (srcObject)','srcObject' in v);
-row('WebSocket',!!window.WebSocket);
-row('미디어 소스 (MSE)',!!window.MediaSource);
-row('화면 캡처 (송신용)',!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia));
-var rtc=row('WebRTC 객체 생성',null),lib=row('PeerJS 연결 라이브러리',null),done=false;
-try{var C=window.RTCPeerConnection||window.webkitRTCPeerConnection||window.mozRTCPeerConnection;if(!C){set(rtc,false,'생성 불가');}else{var pc=new C({iceServers:[]});pc.close();set(rtc,true,'생성 성공');}}catch(e){set(rtc,false,'오류: '+(e.message||e.name));}
-var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
-s.onload=function(){if(done)return;done=true;set(lib,!!window.Peer,window.Peer?'불러오기 성공':'불러왔으나 실행 불가');};
-s.onerror=function(){if(done)return;done=true;set(lib,false,'다운로드 실패');};
-document.head.appendChild(s);setTimeout(function(){if(!done){done=true;set(lib,false,'시간 초과');}},12000);
+'use strict';
+var $=function(id){return document.getElementById(id);},mode='',ws=null,ready=false,ping=null,serverTimer=null,linkTimer=null,stream=null,session=null,pending=null,localId='',tvCode='',gen=0,frameTimer=null,remoteURL=null;
+var legacy=!window.RTCPeerConnection&&!!window.webkitRTCPeerConnection,RTC=window.RTCPeerConnection||window.webkitRTCPeerConnection||window.mozRTCPeerConnection,SD=window.RTCSessionDescription||window.webkitRTCSessionDescription||window.mozRTCSessionDescription,IC=window.RTCIceCandidate||window.webkitRTCIceCandidate||window.mozRTCIceCandidate;
+var video=$('remoteVideo'),preview=$('preview'),img=$('remoteImage');
+function show(id,b){$(id).hidden=!b;}
+function log(s){var el=$('log');el.textContent=(el.textContent+new Date().toLocaleTimeString()+' '+s+'\n').slice(-6000);}
+function msg(s,c){$('status').textContent=s;$('status').className=c||'';log(s);}
+function err(e){return e&& (e.message||e.name)||String(e||'알 수 없는 오류');}
+function random(n){var a=new Uint8Array(n),s='';if(window.crypto&&window.crypto.getRandomValues){window.crypto.getRandomValues(a);for(var i=0;i<a.length;i++)s+=('0'+a[i].toString(16)).slice(-2);}else{for(var j=0;j<n;j++)s+=('0'+Math.floor(Math.random()*256).toString(16)).slice(-2);}return s;}
+function code(){var a=new Uint32Array(1);if(window.crypto&&window.crypto.getRandomValues){window.crypto.getRandomValues(a);return String(10000000+a[0]%90000000);}return String(10000000+Math.floor(Math.random()*90000000));}
+function tvId(c){return 'jaewon-mirror2-tv-'+c;}
+function play(v){try{var p=v.play();if(p&&p.catch)p.catch(function(e){log('재생: '+err(e));});}catch(e){log('재생: '+err(e));}}
+function canCapture(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);}
+function setStart(){$('start').disabled=!(/^\d{8}$/.test($('codeInput').value)&&RTC&&window.WebSocket&&canCapture()&&location.protocol==='https:');}
+function socketClose(){clearInterval(ping);clearTimeout(serverTimer);ping=null;serverTimer=null;ready=false;var w=ws;ws=null;if(w){try{w.close();}catch(e){}}}
+function resetMedia(){
+ clearTimeout(linkTimer);clearInterval(frameTimer);linkTimer=null;frameTimer=null;
+ var s=session;session=null;pending=null;if(s){if(s.dc){try{s.dc.close();}catch(e){}}if(s.pc){try{s.pc.close();}catch(e){}}}
+ if(stream){var tr=stream;stream=null;try{tr.getTracks().forEach(function(t){t.stop();});}catch(e){}}
+ try{preview.pause();preview.srcObject=null;}catch(e){}show('preview',false);
+ try{video.pause();if('srcObject' in video)video.srcObject=null;video.removeAttribute('src');video.load();}catch(e){}
+ if(remoteURL){try{(window.URL||window.webkitURL).revokeObjectURL(remoteURL);}catch(e){}remoteURL=null;}
+ img.removeAttribute('src');video.muted=true;$('sound').textContent='소리 켜기';
+}
+function sendWire(type,to,payload){if(!ws||ws.readyState!==1)return false;var x={type:type};if(to)x.dst=to;if(payload)x.payload=payload;try{ws.send(JSON.stringify(x));return true;}catch(e){log('신호 전송 실패: '+err(e));return false;}}
+function notifyStop(target){if(target)sendWire('LEAVE',target);}
+function endSend(s,c){gen++;if(session)notifyStop(session.other);resetMedia();socketClose();show('start',true);show('stop',false);setStart();msg(s||'화면 공유가 종료되었습니다.',c);}
+function endTV(s,c,send){if(send){var target=session?session.other:pending&&pending.other;notifyStop(target);}resetMedia();show('watch',false);show('request',false);show('waiting',true);msg(s||'연결이 종료되었습니다. 같은 코드로 다시 연결할 수 있습니다.',c);}
+function fail(s){if(mode==='send')endSend(s,'warn');else if(mode==='tv')endTV(s,'warn',true);}
+function change(name){gen++;if(session)notifyStop(session.other);resetMedia();socketClose();mode=name;show('home',!name);show('sender',name==='send');show('receiver',name==='tv');show('back',!!name);$('log').textContent='';log('브라우저 연결 방식: '+(legacy?'구형 WebRTC':'표준 WebRTC'));if(name==='send'){show('start',true);show('stop',false);setStart();if(!canCapture())msg('이 브라우저에 화면 캡처 기능이 없습니다. iOS 27 이상 Safari에서 HTTPS 주소를 열어주세요.','warn');else if(!RTC||!window.WebSocket)msg('화면 연결 기능이 지원되지 않습니다.','warn');else msg('TV에 표시된 숫자 8자리를 입력하세요.','good');}else if(name==='tv'){show('waiting',true);show('request',false);show('watch',false);startTV();}else msg('연결할 기기를 선택하세요.');}
+function startServer(id,onReady){
+ socketClose();localId=id;msg('연결 서버에 접속 중입니다.');var w;
+ try{w=new WebSocket('wss://0.peerjs.com/peerjs?key=peerjs&id='+encodeURIComponent(id)+'&token='+random(16)+'&version=1.5.5');}catch(e){msg('연결 서버 접속 오류: '+err(e),'warn');if(mode==='send')endSend('연결 서버 접속 오류: '+err(e),'warn');return;}
+ ws=w;serverTimer=setTimeout(function(){if(ws===w&&!ready){var m='연결 서버 응답 시간 초과. 인터넷 연결을 확인하고 다시 시도하세요.';socketClose();if(mode==='send')endSend(m,'warn');else{$('tvcode').textContent='접속 실패';msg(m,'warn');}}},20000);
+ w.onopen=function(){if(ws!==w)return;log('WebSocket 연결 성공');ping=setInterval(function(){sendWire('HEARTBEAT');},5000);};
+ w.onmessage=function(ev){if(ws!==w)return;var m;try{m=JSON.parse(ev.data);}catch(e){return;}
+ if(m.type==='OPEN'){if(ready)return;ready=true;clearTimeout(serverTimer);log('연결 서버 등록 성공');onReady();return;}
+ if(m.type==='HEARTBEAT')return;
+ if(m.type==='ERROR'||m.type==='ID-TAKEN'||m.type==='INVALID-KEY'){var x='서버 오류: '+m.type+(m.payload&&m.payload.msg?' '+m.payload.msg:'');socketClose();if(mode==='send')endSend(x,'warn');else{$('tvcode').textContent='코드 재생성 필요';msg(x,'warn');}return;}
+ if(m.type==='EXPIRE'&&mode==='send'&&session){endSend('TV 코드를 찾을 수 없거나 요청이 만료되었습니다. 코드를 확인하세요.','warn');return;}
+ route(m);
+ };
+ w.onerror=function(){if(ws===w)log('WebSocket 통신 오류');};
+ w.onclose=function(){if(ws!==w)return;socketClose();if(mode==='send')endSend('연결 서버와의 통신이 끊겼습니다. 다시 시작해 주세요.','warn');else{endTV('연결 서버와 통신이 끊겼습니다. 코드를 다시 만들어 주세요.','warn',false);$('tvcode').textContent='연결 끊김';}};
+}
+function startTV(){if(!RTC||!window.WebSocket){$('tvcode').textContent='지원 불가';msg('이 TV는 구형 WebRTC 또는 WebSocket도 지원하지 않습니다.','warn');return;}tvCode=code();$('tvcode').textContent='준비 중';startServer(tvId(tvCode),function(){$('tvcode').textContent=tvCode.slice(0,4)+' '+tvCode.slice(4);msg('연결 준비 완료 · '+(legacy?'구형 TV 방식':'표준 방식'),'good');});}
+function payload(s,extra){var p={type:s.kind==='image'?'data':'media',connectionId:s.cid,metadata:{app:'jaewon-mirror-v2',kind:s.kind}};for(var k in extra)if(Object.prototype.hasOwnProperty.call(extra,k))p[k]=extra[k];return p;}
+function rtcCall(pc,name,arg,ok,bad){try{if(legacy){if(arg===undefined)pc[name](ok,bad);else pc[name](arg,ok,bad);}else{var p=arg===undefined?pc[name]():pc[name](arg);if(p&&p.then)p.then(ok,bad);else ok(p);}}catch(e){bad(e);}}
+function descObj(d){return SD?new SD(d):d;}
+function candidateObj(d){return IC?new IC(d):d;}
+function patchSDP(d,old){
+ var s=d.sdp||'';
+ if(old){
+  s=s.replace(/^a=extmap-allow-mixed\r?\n/gm,'');
+  s=s.replace(/^m=application (\d+) UDP\/DTLS\/SCTP webrtc-datachannel\r?$/gm,'m=application $1 DTLS/SCTP 5000');
+  s=s.replace(/^a=sctp-port:(\d+)\r?$/gm,'a=sctpmap:$1 webrtc-datachannel 1024');
+ }else{
+  s=s.replace(/^m=application (\d+) DTLS\/SCTP (\d+)\r?$/gm,'m=application $1 UDP/DTLS/SCTP webrtc-datachannel');
+  s=s.replace(/^a=sctpmap:(\d+) webrtc-datachannel[^\r\n]*\r?$/gm,'a=sctp-port:$1');
+ }
+ return {type:d.type,sdp:s.replace(/\r?\n/g,'\r\n')};
+}
+function createSession(other,cid,kind){
+ var s={other:other,cid:cid,kind:kind,pc:null,dc:null,remoteSet:false,signalSent:false,incoming:[],outgoing:[],gotPicture:false,chunk:null};session=s;
+ var config={iceServers:[legacy?{url:'stun:stun.l.google.com:19302'}:{urls:'stun:stun.l.google.com:19302'}]},p;
+ try{p=new RTC(config);s.pc=p;}catch(e){fail('WebRTC 객체 생성 오류: '+err(e));return null;}
+ p.onicecandidate=function(ev){if(session!==s||!ev.candidate)return;var q=ev.candidate,x={candidate:q.candidate,sdpMid:q.sdpMid,sdpMLineIndex:q.sdpMLineIndex};if(s.signalSent)sendWire('CANDIDATE',s.other,payload(s,{candidate:x}));else s.outgoing.push(x);};
+ var ice=function(){if(session!==s)return;var st=p.iceConnectionState||p.connectionState;log('ICE: '+st);if(st==='connected'||st==='completed'){if(mode==='send'){if(s.kind==='video')msg('TV 연결 성공 · 영상 전송 중','good');else msg('TV 연결 성공 · 이미지 연결 준비 중','good');}else if(!s.gotPicture)msg('TV 연결 성공 · 화면 수신 대기 중','good');}else if(st==='failed')fail('WebRTC 연결 실패. 동일 Wi-Fi 확인 후 다른 전송 방식으로 다시 시도해 주세요.');else if(st==='disconnected')msg('영상 연결이 일시적으로 끊겼습니다.','warn');};
+ p.oniceconnectionstatechange=ice;if('onconnectionstatechange' in p)p.onconnectionstatechange=ice;
+ if(mode==='tv'){
+  p.onaddstream=function(ev){if(session===s&&ev.stream)receiveVideo(s,ev.stream);};
+  if('ontrack' in p)p.ontrack=function(ev){if(session!==s)return;var v=ev.streams&&ev.streams[0];if(v)receiveVideo(s,v);else if(window.MediaStream)receiveVideo(s,new MediaStream([ev.track]));};
+  p.ondatachannel=function(ev){if(session===s)attachDC(s,ev.channel,false);};
+ }
+ return s;
+}
+function flushOutgoing(s){s.signalSent=true;for(var i=0;i<s.outgoing.length;i++)sendWire('CANDIDATE',s.other,payload(s,{candidate:s.outgoing[i]}));s.outgoing=[];}
+function addIncoming(s,c){if(!c)return;if(!s.remoteSet){s.incoming.push(c);return;}try{var x=candidateObj(c);rtcCall(s.pc,'addIceCandidate',x,function(){},function(e){log('ICE 후보 무시: '+err(e));});}catch(e){log('ICE 후보 오류: '+err(e));}}
+function flushIncoming(s){s.remoteSet=true;var list=s.incoming;s.incoming=[];for(var i=0;i<list.length;i++)addIncoming(s,list[i]);}
+function localSDP(s,desc,type){
+ rtcCall(s.pc,'setLocalDescription',desc,function(){if(session!==s)return;var d=s.pc.localDescription||desc;var ex={sdp:{type:d.type,sdp:d.sdp}};if(s.kind==='image'){ex.label='screen';ex.serialization='raw';ex.reliable=true;}if(!sendWire(type,s.other,payload(s,ex))){fail('연결 신호 전송에 실패했습니다.');return;}log(type+' 신호 전송 완료');flushOutgoing(s);},function(e){if(session===s)fail('로컬 연결 설정 오류: '+err(e));});
+}
+function route(m){
+ var q=m.payload||{},meta=q.metadata||{},src=m.src||'';
+ if(m.type==='LEAVE'){if((session&&src===session.other)||(pending&&src===pending.other)){if(mode==='send')endSend('TV에서 연결을 종료했습니다.');else endTV('아이폰에서 연결을 종료했습니다.',null,false);}return;}
+ if(m.type==='OFFER'&&mode==='tv'){
+  if(meta.app!=='jaewon-mirror-v2'||!src||!q.connectionId||!q.sdp||!q.sdp.sdp)return;
+  if(session||pending){sendWire('LEAVE',src);return;}
+  if(meta.kind!=='video'&&meta.kind!=='image')return;
+  pending={other:src,cid:q.connectionId,kind:meta.kind,offer:q.sdp,candidates:[]};show('waiting',false);show('request',true);$('requestText').textContent=meta.kind==='image'?'구형 TV 이미지 전송 요청입니다.':'실시간 영상 전송 요청입니다.';msg('아이폰 연결 요청 · TV에서 연결 허용을 누르세요.');return;
+ }
+ if(m.type==='CANDIDATE'){
+  if(pending&&src===pending.other&&q.connectionId===pending.cid&&q.candidate){if(pending.candidates.length<100)pending.candidates.push(q.candidate);return;}
+  if(session&&src===session.other&&q.connectionId===session.cid)addIncoming(session,q.candidate);
+  return;
+ }
+ if(m.type==='ANSWER'&&mode==='send'&&session&&src===session.other&&q.connectionId===session.cid&&q.sdp&&q.sdp.sdp){
+  var s=session;log('TV의 ANSWER 수신');var d=q.sdp;
+  if(s.kind==='image'&&/DTLS\/SCTP \d+/.test(d.sdp)&&!/UDP\/DTLS\/SCTP/.test(d.sdp))d=patchSDP(d,false);
+  try{rtcCall(s.pc,'setRemoteDescription',descObj(d),function(){if(session===s){flushIncoming(s);msg('TV 응답 확인 · 네트워크 연결 중');}},function(e){if(session===s)fail('TV 응답 처리 오류: '+err(e));});}catch(e){fail('TV 응답 처리 오류: '+err(e));}
+ }
+}
+function accept(){
+ if(!pending)return;var req=pending;pending=null;var s=createSession(req.other,req.cid,req.kind);if(!s)return;s.incoming=req.candidates;
+ show('request',false);show('watch',true);show('remoteVideo',s.kind==='video');show('remoteImage',s.kind==='image');show('sound',s.kind==='video');msg('아이폰에 응답 중입니다.');
+ var d=legacy?patchSDP(req.offer,true):req.offer;
+ try{rtcCall(s.pc,'setRemoteDescription',descObj(d),function(){if(session!==s)return;flushIncoming(s);rtcCall(s.pc,'createAnswer',undefined,function(a){if(session===s)localSDP(s,a,'ANSWER');},function(e){if(session===s)fail('TV 응답 생성 오류: '+err(e));});},function(e){if(session===s)fail('TV가 연결 정보를 처리하지 못했습니다: '+err(e)+' · 다른 전송 방식을 시도하세요.');});}catch(e){fail('TV 연결 정보 오류: '+err(e));}
+ linkTimer=setTimeout(function(){if(session===s&&!s.gotPicture)fail('화면 수신 시간 초과. 다른 전송 방식을 시도해 주세요.');},45000);
+}
+function receiveVideo(s,r){
+ if(session!==s)return;show('remoteVideo',true);
+ try{if('srcObject' in video)video.srcObject=r;else{var u=window.URL||window.webkitURL;if(!u||!u.createObjectURL)throw Error('MediaStream URL 미지원');if(remoteURL)try{u.revokeObjectURL(remoteURL);}catch(e){}remoteURL=u.createObjectURL(r);video.src=remoteURL;}video.muted=true;play(video);log('영상 스트림 수신 · '+('srcObject' in video?'srcObject':'구형 MediaStream URL'));}
+ catch(e){fail('이 TV에서 영상 표시 실패: '+err(e)+' · 이미지 방식을 사용해 보세요.');}
+}
+video.onplaying=function(){if(session&&mode==='tv'){session.gotPicture=true;clearTimeout(linkTimer);msg('화면 수신 중','good');}};
+video.onerror=function(){if(session&&mode==='tv'&&session.kind==='video')fail('TV 영상 재생 오류 · 이미지 방식을 사용해 보세요.');};
+function attachDC(s,dc,sender){
+ s.dc=dc;dc.onopen=function(){if(session!==s)return;log('이미지 데이터 채널 열림');if(sender){clearTimeout(linkTimer);startFrames(s);msg('TV 연결 성공 · 이미지 전송 중 (소리 없음)','good');}else msg('이미지 수신 준비 완료','good');};
+ dc.onerror=function(e){if(session===s)log('이미지 채널 오류: '+err(e));};
+ dc.onclose=function(){if(session===s){if(mode==='send')endSend('이미지 연결이 종료되었습니다.');else endTV('이미지 연결이 종료되었습니다.',null,false);}};
+ if(!sender)dc.onmessage=function(e){if(session!==s||typeof e.data!=='string')return;var x=e.data;
+  if(x.charAt(0)==='H'){var n=parseInt(x.slice(1),10);if(n>0&&n<=256)s.chunk={total:n,items:[]};else s.chunk=null;}
+  else if(x.charAt(0)==='D'&&s.chunk){s.chunk.items.push(x.slice(1));if(s.chunk.items.length===s.chunk.total){img.src='data:image/jpeg;base64,'+s.chunk.items.join('');s.chunk=null;if(!s.gotPicture){s.gotPicture=true;clearTimeout(linkTimer);msg('구형 TV 이미지 수신 중 · 소리 없음','good');}}}
+ };
+}
+function startFrames(s){
+ var cv=document.createElement('canvas'),ctx=cv.getContext('2d');if(!ctx){fail('이미지 변환 기능을 사용할 수 없습니다.');return;}var frame=function(){if(session!==s||!s.dc||s.dc.readyState!=='open'||!preview.videoWidth||!preview.videoHeight)return;if(s.dc.bufferedAmount>160000)return;
+  var rate=Math.min(1,960/Math.max(preview.videoWidth,preview.videoHeight));var w=Math.max(1,Math.round(preview.videoWidth*rate)),h=Math.max(1,Math.round(preview.videoHeight*rate));
+  if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;try{ctx.drawImage(preview,0,0,w,h);var data=cv.toDataURL('image/jpeg',0.55).split(',')[1];if(!data)return;var n=Math.ceil(data.length/8000);s.dc.send('H'+n);for(var i=0;i<n;i++)s.dc.send('D'+data.slice(i*8000,(i+1)*8000));}catch(e){fail('화면 이미지 변환 오류: '+err(e));}
+ };clearInterval(frameTimer);frameTimer=setInterval(frame,180);frame();
+}
+function beginSend(){
+ if($('start').disabled)return;var target=tvId($('codeInput').value),kind=$('imageMode').checked?'image':'video',epoch=++gen;show('start',false);show('stop',true);msg('아이폰 화면 공유 권한을 허용하세요.');
+ var cap;try{cap=navigator.mediaDevices.getDisplayMedia({video:true,audio:kind==='video'});}catch(e){endSend('화면 공유 시작 오류: '+err(e),'warn');return;}
+ cap.then(function(r){
+  if(mode!=='send'||gen!==epoch){r.getTracks().forEach(function(t){t.stop();});return;}stream=r;var tr=r.getVideoTracks()[0];if(!tr){endSend('공유할 화면이 없습니다.','warn');return;}
+  tr.addEventListener('ended',function(){if(stream===r)endSend('아이폰에서 화면 공유를 중지했습니다.');});
+  try{var c=tr.applyConstraints&&tr.applyConstraints({width:{max:1280},height:{max:1280},frameRate:{max:24}});if(c&&c.catch)c.catch(function(){});}catch(e){}
+  if(kind==='image'){preview.srcObject=r;preview.muted=true;show('preview',true);play(preview);}
+  startServer('jaewon-mirror2-phone-'+random(10),function(){
+   if(gen!==epoch||stream!==r)return;var s=createSession(target,'mirror2-'+random(10),kind);if(!s)return;
+   try{if(kind==='image'){attachDC(s,s.pc.createDataChannel('screen',{ordered:true}),true);}else{r.getTracks().forEach(function(t){s.pc.addTrack(t,r);});}}catch(e){fail('화면 전송 준비 오류: '+err(e));return;}
+   rtcCall(s.pc,'createOffer',undefined,function(d){if(session===s){localSDP(s,d,'OFFER');msg('TV에서 연결 허용을 눌러주세요.');}},function(e){if(session===s)fail('연결 요청 생성 오류: '+err(e));});
+   linkTimer=setTimeout(function(){if(session===s&&!(s.pc.iceConnectionState==='connected'||s.pc.iceConnectionState==='completed'))fail('TV 연결 시간 초과. 코드와 Wi-Fi를 확인하세요.');},65000);
+  });
+ }).catch(function(e){if(gen===epoch)endSend('화면 공유 권한 또는 브라우저 오류: '+err(e),'warn');});
+}
+$('goSend').onclick=function(){change('send');};$('goTV').onclick=function(){change('tv');};$('back').onclick=function(){change('');};$('renew').onclick=function(){change('tv');};$('start').onclick=beginSend;$('stop').onclick=function(){endSend();};$('codeInput').oninput=function(){this.value=this.value.replace(/[^0-9]/g,'').slice(0,8);setStart();};$('accept').onclick=accept;$('reject').onclick=function(){endTV('연결을 거절했습니다.',null,true);};$('end').onclick=function(){endTV(null,null,true);};
+$('sound').onclick=function(){video.muted=!video.muted;$('sound').textContent=video.muted?'소리 켜기':'소리 끄기';play(video);};video.onclick=function(){play(video);};
+$('full').onclick=function(){var d=$('display'),f=d.requestFullscreen||d.webkitRequestFullscreen||d.webkitRequestFullScreen;if(f){try{var p=f.call(d);if(p&&p.catch)p.catch(function(e){msg('전체 화면 전환 실패: '+err(e),'warn');});}catch(e){msg('전체 화면 전환 실패: '+err(e),'warn');}}else msg('TV 브라우저가 전체 화면 전환을 지원하지 않습니다.','warn');};
+$('showLog').onclick=function(){show('logWrap',$('logWrap').hidden);};$('address').textContent=location.protocol==='https:'?location.href.split('?')[0]:'HTTPS 주소에서 실행하세요.';
+window.addEventListener('pagehide',function(){if(session)notifyStop(session.other);resetMedia();socketClose();});
+if(/(?:\?|&)mode=tv(?:&|$)/.test(location.search))change('tv');else if(/(?:\?|&)mode=send(?:&|$)/.test(location.search))change('send');
 })();
 </script></body></html>
