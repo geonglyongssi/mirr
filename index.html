@@ -1,183 +1,24 @@
 <!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101827">
-<title>재원 화면연결</title>
-<style>
-*{box-sizing:border-box} [hidden]{display:none!important} html{min-height:100%;background:#101827;color:#f4f7fb;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif}
-body{margin:0;padding:24px 18px;min-height:100vh} .wrap{max-width:880px;margin:auto}
-header{display:flex;justify-content:space-between;align-items:center;margin:0 0 30px;gap:12px} h1{font-size:26px;margin:0;letter-spacing:-1px} h2{font-size:25px;margin:0 0 12px} p{line-height:1.65;margin:8px 0;color:#b4c2d3} .back{font-size:15px;min-height:44px}
-.panel{background:#192438;border:1px solid #324057;border-radius:22px;padding:26px;margin-bottom:16px}
-.choices{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:26px 0}.choice{display:block;text-align:left;padding:24px;min-height:160px;background:#1a2a40;border:1px solid #415571;color:#f8fafc;border-radius:18px;cursor:pointer}.choice:focus,.choice:hover{outline:3px solid #6fd4f9}.choice strong{display:block;font-size:24px;margin:15px 0 4px}.choice span{display:block;font-size:16px;color:#bacde2;line-height:1.5}.glyph{font-size:34px}
-button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:12px;background:#55c6f4;color:#102235;padding:14px 20px;min-height:50px} button:focus-visible,input:focus-visible{outline:3px solid #fcd76c;outline-offset:4px} button:disabled{opacity:.4;cursor:not-allowed}.secondary{background:#30425a;color:white}.danger{background:#862f42;color:#fff}.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-label{display:block;font-weight:700;margin:22px 0 10px} input{width:100%;max-width:390px;font:inherit;font-size:26px;letter-spacing:6px;font-variant-numeric:tabular-nums;color:#f8fafc;background:#0f1828;border:1px solid #5a708c;border-radius:12px;padding:16px;text-align:center}
-#status{font-size:16px;padding:14px 16px;margin:14px 0;line-height:1.6;border-left:4px solid #55c6f4;background:#0d1625;border-radius:8px;white-space:pre-wrap;overflow-wrap:break-word}
-#status.warn{border-color:#ffc56e} #status.good{border-color:#60d6a8}
-.code{font-size:clamp(36px,8vw,78px);font-weight:800;letter-spacing:.11em;font-variant-numeric:tabular-nums;text-align:center;margin:22px 0;line-height:1.15;color:#74d7ff;overflow-wrap:anywhere}
-.note{font-size:15px;color:#9db1c7;line-height:1.65}.list{margin:10px 0 0;padding-left:22px;line-height:1.8;color:#c5d1df}
-#picture{position:relative;background:#000;min-height:180px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}
-#video{width:100%;height:100%;max-height:72vh;object-fit:contain;background:#000} #picture:fullscreen{width:100%;height:100%;max-height:none;border-radius:0} #picture:fullscreen #video{max-height:none;height:100%;width:100%;}
-#picture:-webkit-full-screen{width:100%;height:100%;border-radius:0} #picture:-webkit-full-screen #video{max-height:none;height:100%;width:100%} .preview{max-width:350px;width:100%;margin-top:16px;border-radius:10px;background:black}.help{margin:16px 0}.help summary{cursor:pointer;font-weight:700;color:#d9e5f3}.help p{font-size:15px}.center{text-align:center}.address{overflow-wrap:anywhere;font-family:monospace;font-size:15px;color:#91dfff}
-@media(max-width:620px){body{padding:18px 14px}.panel{padding:20px}.choices{display:block}.choice{width:100%;margin:0 0 12px;min-height:122px}.choice strong{font-size:22px;margin:8px 0}.glyph{font-size:26px}h1{font-size:23px}.buttons button{flex:1}.code{letter-spacing:.07em}}
-</style>
-</head>
-<body><main class="wrap">
-<header><h1>재원 화면연결</h1><button class="secondary back" id="back" hidden>처음으로</button></header>
-<section id="home" class="panel">
-<h2>어떤 기기에서 열었나요?</h2>
-<p>같은 주소를 아이폰과 TV에서 각각 열어주세요.</p>
-<p class="address" id="address"></p>
-<div class="choices">
-<button class="choice" id="chooseSender"><span class="glyph" aria-hidden="true">▯</span><strong>아이폰에서 보내기</strong><span>사파리에서 화면 공유를 시작합니다.</span></button>
-<button class="choice" id="chooseTV"><span class="glyph" aria-hidden="true">▰</span><strong>TV에서 받기</strong><span>TV 화면에 연결 코드가 나타납니다.</span></button>
-</div>
-<p class="note">같은 Wi-Fi에 연결된 기기에서 사용하세요. iOS 27 이상 및 WebRTC를 지원하는 TV 브라우저가 필요합니다. 앱 설치나 회원가입은 필요하지 않지만 인터넷 연결은 필요합니다.</p>
-</section>
-<section id="sender" class="panel" hidden>
-<h2>아이폰 화면 보내기</h2>
-<p>TV에서 이 페이지를 열고 <strong>TV에서 받기</strong>를 선택한 뒤, 표시된 숫자를 입력하세요.</p>
-<label for="inputCode">TV 연결 코드 · 숫자 8자리</label>
-<input id="inputCode" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="00000000">
-<div class="buttons"><button id="start" disabled>화면 공유 시작</button><button class="danger" id="stop" hidden>공유 중지</button></div>
-<p class="note">공유 시작 시 아이폰의 시스템 권한 요청에서 화면 공유를 허용하세요. 알림이 화면에 공개될 수 있으니 개인 정보에 주의하세요.</p>
-</section>
-<section id="receiver" class="panel" hidden>
-<div id="waiting" class="center">
-<h2>TV 연결 코드</h2>
-<p>아이폰에서 이 페이지를 열고 아래 숫자를 입력하세요.</p>
-<div class="code" id="code" aria-live="polite">연결 준비 중</div>
-<div class="buttons" style="justify-content:center"><button id="newCode" class="secondary">코드 새로 만들기</button></div>
-</div>
-<div id="request" hidden class="center">
-<h2>아이폰에서 연결 요청</h2><p>지금 공유를 시작한 기기가 맞으면 허용하세요.</p>
-<div class="buttons" style="justify-content:center"><button id="accept">연결 허용</button><button class="secondary" id="reject">거절</button></div>
-</div>
-<div id="watching" hidden>
-<div id="picture"><video id="video" autoplay playsinline muted aria-label="공유받은 화면"></video></div>
-<div class="buttons"><button id="fullscreen">전체 화면</button><button class="secondary" id="sound">소리 켜기</button><button class="danger" id="end">연결 종료</button></div>
-</div>
-</section>
-<div id="status" aria-live="polite">연결할 기기를 선택하세요.</div>
-<details class="panel help"><summary>연결이 안 될 때</summary>
-<ol class="list">
-<li>아이폰은 Safari에서 HTTPS 주소로 열어주세요. 다운로드한 로컬 HTML이나 파일 미리보기에서는 화면 공유가 제한됩니다.</li>
-<li>iOS 27 이상인지 확인하세요. 화면 공유 API가 없다면 이 방식은 사용할 수 없습니다.</li>
-<li>TV 인터넷 브라우저가 WebRTC와 HTTPS를 지원하는지 확인하세요. 일부 구형 삼성·LG TV는 지원하지 않습니다.</li>
-<li>두 기기가 같은 Wi-Fi에 연결되어 있고 게스트 네트워크나 기기 간 통신 차단이 없는지 확인하세요.</li>
-<li>화면만 공유되는 경우 TV의 소리 켜기 버튼을 눌러 보세요. iOS가 공유 오디오 트랙을 제공하지 않는 경우에는 소리를 전송할 수 없습니다.</li>
-</ol><p>무료 PeerJS Cloud를 연결 중개에 사용합니다. 실제 영상은 WebRTC로 기기 간 직접 전송되며 이 버전에서는 별도의 영상 중계 서버(TURN)를 사용하지 않습니다. 중개 서버 이용 불가 시 연결도 불가능합니다. 이 파일은 미라캐스트·AirPlay 신호를 생성하지 않습니다.</p></details>
-</main>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TV 연결 진단</title>
+<style>body{font-family:Arial,sans-serif;margin:0 auto;max-width:900px;background:#111d30;color:#edf5ff;padding:28px;font-size:20px}h1{font-size:32px}p{line-height:1.5}table{width:100%;border-collapse:collapse;background:#1c304c}td{padding:14px 12px;border-bottom:1px solid #435776;word-break:break-all}td:last-child{font-weight:bold}.yes{color:#78e6b4}.no{color:#ffad93}.wait{color:#ffdc8a}small{font-size:15px;word-break:break-all}button{font-size:20px;padding:12px 20px;border:0;border-radius:8px;background:#72c8f5;color:#102033;font-weight:bold}</style></head><body><h1>TV 연결 기능 진단</h1><p>아래 결과를 사진으로 찍어 보내주세요.</p><table id="result"></table><p>브라우저 정보: <small id="ua"></small></p><button onclick="location.reload()">다시 검사</button>
 <script>
 (function(){
-'use strict';
-var $=function(id){return document.getElementById(id);};
-var mode='',peer=null,call=null,pending=null,stream=null,waitTimer=null,connectTimer=null,code='',stateEpoch=0;
-var video=$('video'), status=$('status');
-function show(id,visible){$(id).hidden=!visible;}
-function message(s,type){status.textContent=s;status.className=type||'';}
-function hasRTC(){return !!(window.RTCPeerConnection && window.Peer);}
-function displayOK(){return !!(navigator.mediaDevices&&typeof navigator.mediaDevices.getDisplayMedia==='function');}
-function clearTimers(){clearTimeout(waitTimer);clearTimeout(connectTimer);waitTimer=null;connectTimer=null;}
-function removeCall(){
-  var c=call,p=pending;call=null;pending=null;clearTimers();
-  if(c){try{c.close();}catch(e){}}
-  if(p&&p!==c){try{p.close();}catch(e){}}
-  if(stream){var s=stream;stream=null;s.getTracks().forEach(function(t){t.stop();});}
-  try{video.pause();video.srcObject=null;}catch(e){} video.muted=true;$('sound').textContent='소리 켜기';
-}
-function destroyPeer(){var p=peer;peer=null;if(p){try{p.destroy();}catch(e){}}}
-function reset(){stateEpoch++;removeCall();destroyPeer();}
-function screen(name){
-  reset();mode=name;show('home',!name);show('sender',name==='send');show('receiver',name==='tv');show('back',!!name);
-  if(name==='send'){show('start',true);show('stop',false);initSender();}
-  else if(name==='tv'){show('waiting',true);show('request',false);show('watching',false);initTV();}
-  else message('연결할 기기를 선택하세요.');
-}
-function config(){return {secure:true,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'}]},debug:0};}
-function randomCode(){var v=new Uint32Array(1);if(window.crypto&&window.crypto.getRandomValues){window.crypto.getRandomValues(v);return String(10000000+v[0]%90000000);}return String(10000000+Math.floor(Math.random()*90000000));}
-function idFor(c){return 'jaewon-screen-v1-'+c;}
-function errText(e){var t=e&&e.type||e&&e.name||'';if(t==='peer-unavailable')return 'TV 코드를 찾지 못했습니다. TV 화면의 현재 코드를 확인하세요.';if(t==='unavailable-id')return '연결 코드가 중복되었습니다. 새 코드를 생성하세요.';if(t==='NotAllowedError')return '화면 공유가 취소되었거나 권한이 거부되었습니다. 다시 시도해 주세요.';if(t==='NotSupportedError'||t==='NotReadableError')return '이 브라우저에서 화면 공유를 시작할 수 없습니다.';return '연결 오류: '+(e&&e.message||t||'알 수 없는 오류');}
-function senderReady(){return mode==='send'&&hasRTC()&&displayOK()&&window.isSecureContext===true;}
-function enableStart(){ $('start').disabled=!(senderReady()&&/^[0-9]{8}$/.test($('inputCode').value));}
-function initSender(){
-  if(!hasRTC()){message('이 브라우저가 WebRTC를 지원하지 않거나 연결 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.','warn');}
-  else if(window.isSecureContext!==true){message('HTTPS 웹 주소로 열어주세요. 로컬 파일 또는 일반 HTTP 주소에서는 화면 공유가 제한됩니다.','warn');}
-  else if(!displayOK()){message('현재 사파리에서 화면 공유 기능이 제공되지 않습니다. iOS 27 이상에서 Safari로 열어 다시 확인하세요.','warn');}
-  else message('TV 연결 코드를 입력하면 화면 공유를 시작할 수 있습니다.','good');
-  enableStart();
-}
-function peerEvents(p,isTV){
-  p.on('error',function(e){if(peer!==p)return;if(isTV){message(errText(e),'warn');if(e&&e.type==='unavailable-id'){destroyPeer();$('code').textContent='새 코드 필요';}}else finishSender(errText(e),'warn');});
-  p.on('disconnected',function(){if(peer!==p)return;message('연결 중개 서버에 다시 접속하고 있습니다.','warn');try{p.reconnect();}catch(e){message('서버와 연결이 끊겼습니다. 다시 시작해 주세요.','warn');}});
-  p.on('close',function(){if(peer===p){message('연결 서버가 종료되었습니다. 새 코드를 생성하거나 다시 시작하세요.','warn');}});
-}
-function initTV(){
-  $('code').textContent='연결 준비 중';
-  if(!hasRTC()||!('srcObject' in video)){message('이 TV 브라우저는 WebRTC 동영상 수신을 지원하지 않거나 라이브러리를 불러오지 못했습니다. 최신 브라우저 또는 HDMI 수신기가 필요할 수 있습니다.','warn');$('code').textContent='지원 확인 필요';return;}
-  if(window.isSecureContext===false){message('TV에서도 HTTPS 주소를 열어주세요.','warn');$('code').textContent='HTTPS 필요';return;}
-  code=randomCode();var p;
-  try{p=new Peer(idFor(code),config());}catch(e){message(errText(e),'warn');return;}
-  peer=p;message('TV 연결 서버에 접속 중입니다.');
-  waitTimer=setTimeout(function(){if(peer===p&&!p.open){message('연결 서버에 접속하지 못했습니다. 인터넷 상태를 확인하고 새 코드를 생성하거나 브라우저를 새로고침하세요.','warn');$('code').textContent='접속 실패';}},18000);
-  p.on('open',function(){if(peer!==p)return;clearTimeout(waitTimer);$('code').textContent=code.slice(0,4)+' '+code.slice(4);message('아이폰에 연결 코드를 입력하세요.','good');});
-  p.on('call',function(c){
-    if(peer!==p||call||pending||!(c.metadata&&c.metadata.kind==='jaewon-screen-v1')){try{c.close();}catch(e){}return;}
-    pending=c;show('waiting',false);show('request',true);message('아이폰에서 화면 공유를 요청했습니다. TV에서 허용을 선택하세요.');
-    c.on('close',function(){if(pending===c){pending=null;show('request',false);show('waiting',true);message('연결 요청이 종료되었습니다. 다시 시도하세요.','warn');}});
-    c.on('error',function(e){if(pending===c){pending=null;show('request',false);show('waiting',true);message(errText(e),'warn');}});
-  });
-  peerEvents(p,true);
-}
-function playRemote(){try{var q=video.play();if(q&&q.catch){q.catch(function(){message('TV에서 자동 재생이 제한되었습니다. 영상 또는 소리 켜기 버튼을 눌러 재생하세요.','warn');});}}catch(e){message('이 TV에서 동영상을 재생할 수 없습니다.','warn');}}
-function finishTV(s,type){removeCall();show('request',false);show('watching',false);show('waiting',true);message(s||'공유가 종료되었습니다. 같은 코드로 다시 연결할 수 있습니다.',type||'');}
-function accept(){
-  if(!pending)return;var c=pending;pending=null;call=c;show('request',false);show('watching',true);message('화면 연결 중입니다.');
-  c.on('stream',function(remote){if(call!==c)return;clearTimeout(connectTimer);video.srcObject=remote;video.muted=true;playRemote();message('화면 수신 중 · 소리가 필요하면 아래 버튼을 눌러주세요.','good');});
-  c.on('close',function(){if(call===c)finishTV();});c.on('error',function(e){if(call===c)finishTV(errText(e),'warn');});
-  try{c.answer();}catch(e){finishTV(errText(e),'warn');return;}
-  connectTimer=setTimeout(function(){if(call===c&&!video.srcObject){finishTV('영상 연결 시간이 초과되었습니다. TV의 WebRTC 호환성과 Wi-Fi를 확인하세요.','warn');}},35000);
-}
-function finishSender(s,type){stateEpoch++;removeCall();destroyPeer();show('start',true);show('stop',false);enableStart();message(s||'화면 공유가 종료되었습니다.',type||'');}
-function checkICE(c){
-  var pc=c.peerConnection;if(!pc)return;
-  function check(){if(call!==c)return;var s=pc.iceConnectionState||pc.connectionState;if(s==='connected'||s==='completed'){clearTimeout(connectTimer);message('TV와 연결되었습니다. 화면 공유 중입니다.','good');}else if(s==='failed'){finishSender('영상 연결에 실패했습니다. 두 기기의 Wi-Fi 및 TV 호환성을 확인하세요.','warn');}else if(s==='disconnected'){message('영상 연결이 일시적으로 끊겼습니다.','warn');}}
-  if(pc.addEventListener){pc.addEventListener('iceconnectionstatechange',check);pc.addEventListener('connectionstatechange',check);}check();
-}
-function send(){
-  if(!senderReady()||!/^\d{8}$/.test($('inputCode').value))return;
-  var target=$('inputCode').value, epoch=++stateEpoch;show('start',false);show('stop',true);message('아이폰에서 화면 공유 권한을 허용하세요.');
-  var capture;try{capture=navigator.mediaDevices.getDisplayMedia({video:true,audio:true});}catch(e){finishSender(errText(e),'warn');return;}
-  capture.then(function(s){
-    if(mode!=='send'||epoch!==stateEpoch){s.getTracks().forEach(function(t){t.stop();});return;}
-    stream=s;var track=s.getVideoTracks()[0];if(!track){finishSender('공유할 영상 트랙이 없습니다.','warn');return;}
-    track.addEventListener('ended',function(){if(stream===s)finishSender('아이폰에서 화면 공유를 중지했습니다.');});
-    if(track.applyConstraints){try{var req=track.applyConstraints({width:{max:1280},height:{max:1280},frameRate:{max:24}});if(req&&req.catch)req.catch(function(){});}catch(e){}}
-    var p;try{p=new Peer(config());}catch(e){finishSender(errText(e),'warn');return;}peer=p;message('TV와의 연결을 준비하고 있습니다.');
-    waitTimer=setTimeout(function(){if(peer===p&&!p.open)finishSender('연결 중개 서버에 접속하지 못했습니다. 인터넷 상태를 확인하세요.','warn');},18000);
-    p.on('open',function(){
-      if(peer!==p||stream!==s)return;clearTimeout(waitTimer);
-      var c;try{c=p.call(idFor(target),s,{metadata:{kind:'jaewon-screen-v1'}});}catch(e){finishSender(errText(e),'warn');return;}
-      if(!c){finishSender('TV에 연결 요청을 보내지 못했습니다.','warn');return;}
-      call=c;message('TV에서 연결 허용 버튼을 눌러주세요.');
-      c.on('close',function(){if(call===c)finishSender('TV와의 공유가 종료되었습니다.');});c.on('error',function(e){if(call===c)finishSender(errText(e),'warn');});
-      connectTimer=setTimeout(function(){if(call===c)finishSender('TV 응답이 없거나 연결 시간이 초과되었습니다. TV 코드와 Wi-Fi를 확인하세요.','warn');},60000);checkICE(c);
-    });
-    peerEvents(p,false);
-  }).catch(function(e){if(epoch===stateEpoch&&mode==='send')finishSender(errText(e),'warn');});
-}
-$('chooseSender').onclick=function(){screen('send');};$('chooseTV').onclick=function(){screen('tv');};$('back').onclick=function(){screen('');};
-$('inputCode').oninput=function(){this.value=this.value.replace(/[^0-9]/g,'').slice(0,8);enableStart();};
-$('start').onclick=send;$('stop').onclick=function(){finishSender();};
-$('newCode').onclick=function(){screen('tv');};$('accept').onclick=accept;$('reject').onclick=function(){finishTV('연결을 거절했습니다.');};$('end').onclick=function(){finishTV();};
-$('sound').onclick=function(){video.muted=!video.muted;$('sound').textContent=video.muted?'소리 켜기':'소리 끄기';playRemote();};video.onclick=playRemote;
-$('fullscreen').onclick=function(){var e=$('picture'),f=e.requestFullscreen||e.webkitRequestFullscreen||e.webkitRequestFullScreen;if(f){try{var result=f.call(e);if(result&&result.catch)result.catch(function(){message('TV에서 전체 화면 모드를 지원하지 않습니다.','warn');});}catch(err){message('TV에서 전체 화면 모드를 지원하지 않습니다.','warn');}}else if(video.webkitEnterFullscreen){try{video.webkitEnterFullscreen();}catch(err){message('전체 화면을 실행할 수 없습니다.','warn');}}else{message('이 TV 브라우저는 전체 화면 버튼을 지원하지 않습니다.','warn');}};
-$('address').textContent=location.protocol==='https:'?location.origin+location.pathname:'HTTPS 웹 호스팅 후 이 주소를 TV에서도 열어주세요.';
-window.addEventListener('pagehide',reset);
-if(/(?:\?|&)mode=tv(?:&|$)/.test(location.search))screen('tv');else if(/(?:\?|&)mode=send(?:&|$)/.test(location.search))screen('send');
+var t=document.getElementById('result'),v=document.createElement('video');
+function row(n,b){var tr=document.createElement('tr'),a=document.createElement('td'),c=document.createElement('td');a.textContent=n;c.textContent=b===null?'확인 중':b?'지원':'미지원';c.className=b===null?'wait':b?'yes':'no';tr.appendChild(a);tr.appendChild(c);t.appendChild(tr);return c;}
+function set(c,b,label){c.textContent=label||(b?'지원':'미지원');c.className=b?'yes':'no';}
+document.getElementById('ua').textContent=navigator.userAgent;
+row('HTTPS 보안 접속',location.protocol==='https:');
+row('WebRTC (기본)',!!window.RTCPeerConnection);
+row('WebRTC (구형 방식)',!!(window.webkitRTCPeerConnection||window.mozRTCPeerConnection));
+row('동영상 스트림 연결 (srcObject)','srcObject' in v);
+row('WebSocket',!!window.WebSocket);
+row('미디어 소스 (MSE)',!!window.MediaSource);
+row('화면 캡처 (송신용)',!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia));
+var rtc=row('WebRTC 객체 생성',null),lib=row('PeerJS 연결 라이브러리',null),done=false;
+try{var C=window.RTCPeerConnection||window.webkitRTCPeerConnection||window.mozRTCPeerConnection;if(!C){set(rtc,false,'생성 불가');}else{var pc=new C({iceServers:[]});pc.close();set(rtc,true,'생성 성공');}}catch(e){set(rtc,false,'오류: '+(e.message||e.name));}
+var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+s.onload=function(){if(done)return;done=true;set(lib,!!window.Peer,window.Peer?'불러오기 성공':'불러왔으나 실행 불가');};
+s.onerror=function(){if(done)return;done=true;set(lib,false,'다운로드 실패');};
+document.head.appendChild(s);setTimeout(function(){if(!done){done=true;set(lib,false,'시간 초과');}},12000);
 })();
-</script>
-</body>
-</html>
+</script></body></html>
